@@ -102,11 +102,22 @@ describe("products", () => {
 describe("search and sharing", () => {
   test("every indexed page has its own share image on disk, in every language", () => {
     expect(existsSync(join(root, "public", "og", "default.jpg"))).toBe(true);
-    for (const locale of locales) for (const name of ogImageNames) expect(existsSync(join(root, "public", "og", locale, `${name}.jpg`))).toBe(true);
+    for (const locale of locales) for (const name of ogImageNames) {
+      if (name === "notes-local-llm-setup" && locale !== "ja") continue;
+      expect(existsSync(join(root, "public", "og", locale, `${name}.jpg`))).toBe(true);
+    }
     const pages = ["/", "/services", "/datasets", "/work", "/melix", "/products", "/company", "/contact", "/notes", "/earlier-work", "/security", "/privacy", "/terms",
       ...workEntries.map((e) => `/work/${e.slug}`), ...earlierWorkSlugs.map((s) => `/earlier-work/${s}`), "/legal/responsible-use", "/legal/security-review",
       "/notes/evaluate-local-lora", "/notes/private-deployment-boundaries"];
     for (const path of pages) expect(ogImageFor("ko", path, "x").url).toBe(`/og/ko/${path.replace(/^\//, "").replace(/\//g, "-") || "home"}.jpg`);
+    expect(ogImageFor("ja", "/notes/local-llm-setup", "MacでローカルLLMを構築する").url).toBe("/og/ja/notes-local-llm-setup.jpg");
+  });
+
+  test("a Japanese-only note has no alternates pointing at missing translations", () => {
+    const meta = localizedMetadata("ja", "/notes/local-llm-setup", "MacでローカルLLMを構築する", "検証記録", { availableLocales: ["ja"], type: "article" });
+    expect(meta.alternates?.canonical).toBe("/ja/notes/local-llm-setup/");
+    expect(meta.alternates?.languages).toEqual({ ja: "/ja/notes/local-llm-setup/" });
+    expect((meta.openGraph as { alternateLocale?: string[] }).alternateLocale).toEqual([]);
   });
 
   test("pages declare an x-default language and a proper og:locale", () => {
@@ -161,7 +172,7 @@ describe("paintings", () => {
   });
 
   test("every note and earlier-work page has its image, and product screenshots exist", () => {
-    for (const slug of ["evaluate-local-lora", "private-deployment-boundaries"]) expect(existsSync(join(root, "public", notePaintings[slug].src))).toBe(true);
+    for (const slug of ["evaluate-local-lora", "private-deployment-boundaries", "local-llm-setup"]) expect(existsSync(join(root, "public", notePaintings[slug].src))).toBe(true);
     for (const slug of earlierWorkSlugs) {
       const exhibit = earlierWork[slug].exhibit;
       expect(exhibit).toBeDefined();

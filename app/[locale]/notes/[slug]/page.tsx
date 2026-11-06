@@ -22,11 +22,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   const entry = getContentEntry("notes", locale, slug);
   if (!entry) notFound();
-  return localizedMetadata(locale, `/notes/${slug}`, getString(entry.frontmatter, "title"), getString(entry.frontmatter, "summary"), {
+  const title = getString(entry.frontmatter, "title");
+  const seoTitle = getString(entry.frontmatter, "seoTitle", title);
+  const date = getString(entry.frontmatter, "date");
+  const metadata = localizedMetadata(locale, `/notes/${slug}`, seoTitle, getString(entry.frontmatter, "metaDescription", getString(entry.frontmatter, "summary")), {
     type: "article",
-    publishedTime: getString(entry.frontmatter, "date"),
-    modifiedTime: getString(entry.frontmatter, "updated", getString(entry.frontmatter, "date"))
+    publishedTime: date || undefined,
+    modifiedTime: getString(entry.frontmatter, "updated", date) || undefined,
+    availableLocales: locales.filter((item) => Boolean(getContentEntry("notes", item, slug)))
   });
+  return getString(entry.frontmatter, "seoTitle") ? { ...metadata, title: { absolute: seoTitle } } : metadata;
 }
 
 export default async function NotePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -36,19 +41,20 @@ export default async function NotePage({ params }: { params: Promise<{ locale: s
   if (!entry) notFound();
   const copy = getSiteCopy(locale).notes;
   const date = getString(entry.frontmatter, "date");
+  const tested = getString(entry.frontmatter, "tested");
 
   const title = getString(entry.frontmatter, "title");
   const summary = getString(entry.frontmatter, "summary");
 
   return (
     <main>
-      <JsonLd data={articleData({ url: `/${locale}/notes/${slug}/`, title, description: summary, published: date, modified: getString(entry.frontmatter, "updated", date), image: ogImageFor(locale, `/notes/${slug}`, title).url, locale })} />
+      {date ? <JsonLd data={articleData({ url: `/${locale}/notes/${slug}/`, title, description: summary, published: date, modified: getString(entry.frontmatter, "updated", date), image: ogImageFor(locale, `/notes/${slug}`, title).url, locale })} /> : null}
       <PaintingHero painting={getNotePainting(locale, slug)} kicker={copy.kicker} title={getString(entry.frontmatter, "title")} lede={getString(entry.frontmatter, "summary")} titleId="note-title" />
       <section className="s-section" aria-label={getString(entry.frontmatter, "title")}>
         <div className="s-wrap s-split">
           <aside className="s-note-meta">
             <dl className="s-dl" style={{ marginTop: 0 }}>
-              <dt>{copy.date}</dt><dd><time className="s-num" dateTime={date}>{date}</time></dd>
+              {date ? <><dt>{copy.date}</dt><dd><time className="s-num" dateTime={date}>{date}</time></dd></> : tested ? <><dt>検証日</dt><dd><time className="s-num" dateTime={tested}>{tested}</time></dd></> : null}
               <dt>{copy.by}</dt><dd>{getString(entry.frontmatter, "author")}</dd>
               <dt>{copy.topics}</dt><dd>{getStringArray(entry.frontmatter, "tags").join(", ")}</dd>
             </dl>

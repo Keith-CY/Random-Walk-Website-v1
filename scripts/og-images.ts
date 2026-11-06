@@ -43,6 +43,7 @@ const art: Record<string, [string, string]> = {
   notes: ["note-alcove", "50% 50%"],
   "notes-evaluate-local-lora": ["note-assay", "50% 55%"],
   "notes-private-deployment-boundaries": ["note-alcove", "50% 50%"],
+  "notes-local-llm-setup": ["note-alcove", "50% 50%"],
   "earlier-work": ["not-found", "50% 50%"],
   security: ["home-xray", "50% 55%"],
   privacy: ["home-xray", "50% 55%"],
@@ -109,6 +110,11 @@ function cardsFor(locale: Locale): Record<string, Card> {
     const note = getContentEntry("notes", locale, slug);
     if (!note) throw new Error(`Missing note ${locale}/${slug}`);
     cards[`notes-${slug}`] = painted(`notes-${slug}`, site.notes.kicker, getString(note.frontmatter, "title"));
+  }
+  if (locale === "ja") {
+    const note = getContentEntry("notes", locale, "local-llm-setup");
+    if (!note) throw new Error("Missing note ja/local-llm-setup");
+    cards["notes-local-llm-setup"] = painted("notes-local-llm-setup", "mlx-serve · 導入とAPI検証", "MacでローカルLLMを構築する");
   }
   for (const slug of ["responsible-use", "security-review"]) {
     const page = getLegalDetail(locale, slug);
@@ -250,10 +256,11 @@ const work = mkdtempSync(join(tmpdir(), "rw-og-"));
 const jobs: { page: string; out: string }[] = [];
 for (const locale of locales) {
   const cards = cardsFor(locale);
-  const missing = ogImageNames.filter((name) => !cards[name]);
+  const names = locale === "ja" ? ogImageNames : ogImageNames.filter((name) => name !== "notes-local-llm-setup");
+  const missing = names.filter((name) => !cards[name]);
   if (missing.length) throw new Error(`No share card for ${missing.join(", ")}`);
   mkdirSync(join(publicDir, "og", locale), { recursive: true });
-  for (const name of ogImageNames) {
+  for (const name of names) {
     const page = join(work, `${locale}-${name}.html`);
     writeFileSync(page, html(locale, cards[name]));
     jobs.push({ page, out: join(publicDir, "og", locale, `${name}.jpg`) });

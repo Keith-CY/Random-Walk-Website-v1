@@ -34,7 +34,8 @@ export type PaintingKey = keyof typeof paintingFiles;
 /** Each note has its own painting; notes without one fall back to the workshop. */
 const notePaintingKeys: Record<string, PaintingKey> = {
   "evaluate-local-lora": "noteAssay",
-  "private-deployment-boundaries": "noteAlcove"
+  "private-deployment-boundaries": "noteAlcove",
+  "local-llm-setup": "noteAlcove"
 };
 
 export const company = {

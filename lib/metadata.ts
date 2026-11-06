@@ -9,7 +9,7 @@ export const ogLocales: Record<Locale, string> = { en: "en_US", zh: "zh_CN", ja:
 // Share images rendered for each public page in each language (public/og/<locale>/<name>.jpg), named after the page's path.
 export const ogImageNames = [
   "home", "services", "datasets", "work", "work-mac-computer-use", "work-business-arenas", "work-turnvector", "work-sayit",
-  "melix", "products", "company", "contact", "notes", "notes-evaluate-local-lora", "notes-private-deployment-boundaries",
+  "melix", "products", "company", "contact", "notes", "notes-evaluate-local-lora", "notes-private-deployment-boundaries", "notes-local-llm-setup",
   "earlier-work", "earlier-work-neuron", "earlier-work-1-tok", "earlier-work-fiber-link", "earlier-work-utxo-data", "earlier-work-distributed-paradigm",
   "security", "privacy", "terms", "legal-responsible-use", "legal-security-review"
 ] as const;
@@ -28,18 +28,19 @@ function routeFor(locale: Locale, path: string) {
   return `/${locale}${normalizedPath}/`.replace(/\/{2,}/g, "/");
 }
 
-export type PageMeta = { type?: "website" | "article"; publishedTime?: string; modifiedTime?: string };
+export type PageMeta = { type?: "website" | "article"; publishedTime?: string; modifiedTime?: string; availableLocales?: readonly Locale[] };
 
 export function localizedMetadata(locale: Locale, path: string, title: string, description: string, meta: PageMeta = {}): Metadata {
   const canonical = routeFor(locale, path);
   const image = ogImageFor(locale, path, `${title} - Random Walk`);
+  const availableLocales = meta.availableLocales ?? locales;
 
   return {
     title,
     description,
     alternates: {
       canonical,
-      languages: { ...Object.fromEntries(locales.map((item) => [item, routeFor(item, path)])), "x-default": routeFor(defaultLocale, path) }
+      languages: { ...Object.fromEntries(availableLocales.map((item) => [item, routeFor(item, path)])), ...(availableLocales.includes(defaultLocale) ? { "x-default": routeFor(defaultLocale, path) } : {}) }
     },
     openGraph: {
       title,
@@ -47,7 +48,7 @@ export function localizedMetadata(locale: Locale, path: string, title: string, d
       url: canonical,
       siteName: "Random Walk",
       locale: ogLocales[locale],
-      alternateLocale: locales.filter((item) => item !== locale).map((item) => ogLocales[item]),
+      alternateLocale: availableLocales.filter((item) => item !== locale).map((item) => ogLocales[item]),
       images: [image],
       ...(meta.type === "article"
         ? { type: "article", publishedTime: meta.publishedTime, modifiedTime: meta.modifiedTime, authors: ["Random Walk"] }

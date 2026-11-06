@@ -21,7 +21,8 @@ export default async function NotesPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const copy = getSiteCopy(locale).notes;
-  const entries = getContentEntries("notes", locale).sort((a, b) => getString(b.frontmatter, "date").localeCompare(getString(a.frontmatter, "date")));
+  const entryDate = (entry: { frontmatter: Record<string, string | string[]> }) => getString(entry.frontmatter, "date", getString(entry.frontmatter, "tested"));
+  const entries = getContentEntries("notes", locale).sort((a, b) => entryDate(b).localeCompare(entryDate(a)));
 
   return (
     <main>
@@ -31,13 +32,14 @@ export default async function NotesPage({ params }: { params: Promise<{ locale: 
           <div className="s-cards s-cards-2">
             {entries.map((entry) => {
               const art = getNotePainting(locale, entry.slug);
-              const date = getString(entry.frontmatter, "date");
+              const date = entryDate(entry);
+              const isTestDate = !getString(entry.frontmatter, "date") && Boolean(getString(entry.frontmatter, "tested"));
               return (
                 <Link className="s-card" key={entry.slug} href={localizePath(locale, `/notes/${entry.slug}`)}>
                   <div className="s-card-art">
                     <Image src={art.src} alt={art.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
                   </div>
-                  <time className="s-caption s-num" dateTime={date}>{date}</time>
+                  <time className="s-caption s-num" dateTime={date}>{isTestDate ? `検証日 ${date}` : date}</time>
                   <h2 className="s-h3">{getString(entry.frontmatter, "title")}</h2>
                   <p style={{ margin: 0, lineHeight: 1.6 }}>{getString(entry.frontmatter, "summary")}</p>
                 </Link>

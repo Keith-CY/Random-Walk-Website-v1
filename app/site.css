@@ -225,6 +225,13 @@ body {
 .s-doc li + li { margin-top: 6px; }
 .s-doc .rw-prose { display: block; font-size: inherit; line-height: inherit; color: inherit; }
 .s-doc .rw-prose > h2:not(:first-child) { margin-top: 48px; }
+.s-doc { min-width: 0; }
+.s-doc .rw-prose a { color: var(--s-blue); text-decoration: underline; text-underline-offset: 4px; }
+.s-doc .rw-prose a:hover { color: var(--s-blue-hover); }
+.s-doc .rw-prose p code { padding: 0.12em 0.35em; border-radius: 4px; background: var(--s-ivory); font-size: 0.88em; overflow-wrap: anywhere; }
+.s-doc .s-code { max-width: 100%; margin: 24px 0; padding: 6px; overflow-x: auto; border-radius: 22px; background: var(--s-ivory); box-shadow: inset 0 1px 2px rgb(27 23 18 / 7%); }
+.s-doc .s-code code { display: block; width: max-content; min-width: 100%; padding: 20px 24px; border-radius: 16px; background: var(--s-night); color: var(--s-on-night); font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: pre; user-select: text; }
+@media (max-width: 760px) { .s-doc .s-code code { padding: 16px; } }
 .s-doc-rows { display: grid; }
 .s-doc-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(32px, 5vw, 80px); padding-block: 32px; border-top: 1px solid var(--s-line); }
 .s-doc-row:first-child { border-top: 0; padding-top: 0; }
