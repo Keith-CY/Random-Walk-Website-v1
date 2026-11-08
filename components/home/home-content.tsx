@@ -25,13 +25,11 @@ export function HomeContent({ locale }: { locale: Locale }) {
         ui={exam.ui}
       />
       <ProductsBand locale={locale} />
-      {locale === "ja" ? (
-        <section className="s-section" aria-label="ノート">
-          <div className="s-wrap">
-            <p className="s-lede" style={{ marginTop: 0 }}>技術ノートでは、Macでの導入からAPI検証までを<Link className="s-link" href={localizePath(locale, "/notes/local-llm-setup")}>ローカルLLM構築の手順</Link>に記録しています。</p>
-          </div>
-        </section>
-      ) : null}
+      <section className="s-section" aria-label={copy.notes.kicker}>
+        <div className="s-wrap">
+          <p className="s-lede" style={{ marginTop: 0 }}>{copy.home.noteLine.before}<Link className="s-link" href={localizePath(locale, "/notes/local-llm-setup")}>{copy.home.noteLine.link}</Link>{copy.home.noteLine.after}</p>
+        </div>
+      </section>
       <CloseSection locale={locale} />
     </main>
   );

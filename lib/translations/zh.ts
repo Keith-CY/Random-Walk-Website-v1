@@ -60,7 +60,8 @@ export const zh: Translation = {
     home: {
       title: "模型是一层一层画成的",
       description: "Random Walk 是为成长型企业服务的 AI 实验室。我们选定合适的模型，构建数据，在值得时进行训练，并让它在你的云、机房或 Mac 上持续运行。",
-      lensHint: "在画面上移动，看看每一层是由什么构成的。"
+      lensHint: "在画面上移动，看看每一层是由什么构成的。",
+      noteLine: { before: "我们在技术笔记中记录了", link: "在 Mac 上搭建本地 LLM 的完整步骤", after: "，从安装到 API 验证。" }
     },
     close: {
       title: "每一件委托，都从一次谈话开始。",
@@ -234,6 +235,7 @@ export const zh: Translation = {
       lede: "关于我们如何为企业选择、训练、测试和部署模型的短文，都写自实际工作。",
       read: "阅读笔记",
       date: "日期",
+      tested: "实测日期",
       back: "全部笔记",
       by: "作者",
       topics: "主题"

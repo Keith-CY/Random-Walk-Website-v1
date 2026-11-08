@@ -54,7 +54,7 @@ export default async function NotePage({ params }: { params: Promise<{ locale: s
         <div className="s-wrap s-split">
           <aside className="s-note-meta">
             <dl className="s-dl" style={{ marginTop: 0 }}>
-              {date ? <><dt>{copy.date}</dt><dd><time className="s-num" dateTime={date}>{date}</time></dd></> : tested ? <><dt>検証日</dt><dd><time className="s-num" dateTime={tested}>{tested}</time></dd></> : null}
+              {date ? <><dt>{copy.date}</dt><dd><time className="s-num" dateTime={date}>{date}</time></dd></> : tested ? <><dt>{copy.tested}</dt><dd><time className="s-num" dateTime={tested}>{tested}</time></dd></> : null}
               <dt>{copy.by}</dt><dd>{getString(entry.frontmatter, "author")}</dd>
               <dt>{copy.topics}</dt><dd>{getStringArray(entry.frontmatter, "tags").join(", ")}</dd>
             </dl>

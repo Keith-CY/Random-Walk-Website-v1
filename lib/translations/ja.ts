@@ -60,7 +60,8 @@ export const ja: Translation = {
     home: {
       title: "モデルは層を重ねてつくられる",
       description: "Random Walk は成長企業のための AI ラボです。最適なモデルを選び、データをつくり、採算が合うときには学習させ、御社のクラウド、サーバールーム、Mac で動かし続けます。",
-      lensHint: "絵の上でカーソルを動かすと、各層が何でできているかが読めます。"
+      lensHint: "絵の上でカーソルを動かすと、各層が何でできているかが読めます。",
+      noteLine: { before: "技術ノートでは、Macでの導入からAPI検証までを", link: "ローカルLLM構築の手順", after: "に記録しています。" }
     },
     close: {
       title: "どの依頼も、まずお話を伺うところから。",
@@ -234,6 +235,7 @@ export const ja: Translation = {
       lede: "企業のためにモデルを選び、学習させ、テストし、デプロイする方法について、実際の仕事から書いた短い文章です。",
       read: "ノートを読む",
       date: "日付",
+      tested: "検証日",
       back: "ノート一覧",
       by: "執筆",
       topics: "トピック"

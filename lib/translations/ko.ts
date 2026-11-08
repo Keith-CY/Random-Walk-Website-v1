@@ -60,7 +60,8 @@ export const ko: Translation = {
     home: {
       title: "모델은 층층이 만들어진다",
       description: "Random Walk는 성장하는 기업을 위한 AI 랩입니다. 알맞은 모델을 고르고, 데이터를 만들고, 가치가 있을 때 학습시키고, 귀사의 클라우드, 서버실, Mac에서 계속 돌아가게 합니다.",
-      lensHint: "그림 위로 움직여 각 층이 무엇으로 이루어졌는지 읽어 보세요."
+      lensHint: "그림 위로 움직여 각 층이 무엇으로 이루어졌는지 읽어 보세요.",
+      noteLine: { before: "기술 노트에는 Mac에서 설치부터 API 검증까지 거친 ", link: "로컬 LLM 구축 과정", after: "을 기록해 두었습니다." }
     },
     close: {
       title: "모든 의뢰는 대화에서 시작됩니다.",
@@ -234,6 +235,7 @@ export const ko: Translation = {
       lede: "기업을 위해 모델을 고르고, 학습시키고, 테스트하고, 배포하는 방법에 관해 실제 작업에서 쓴 짧은 글입니다.",
       read: "노트 읽기",
       date: "날짜",
+      tested: "검증일",
       back: "전체 노트",
       by: "작성",
       topics: "주제"

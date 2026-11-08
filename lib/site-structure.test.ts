@@ -6,6 +6,7 @@ import { painting } from "./examination/data";
 import { tokenStream, tokenize } from "./examination/text-layout";
 import { locales } from "./i18n";
 import { phraseParts } from "./phrases";
+import { getContentEntry } from "./content";
 import { localizedMetadata, ogImageFor, ogImageNames } from "./metadata";
 import { earlierWork, getEarlierWork, getLegalDetail, legalDetails } from "./detail-copy";
 import { company, getSiteCopy, notePaintings, paintings } from "./site-copy";
@@ -97,26 +98,40 @@ describe("products", () => {
   test("the home page points to the products page", () => {
     expect(read("components", "home", "home-content.tsx")).toContain("<ProductsBand");
   });
+
+  test("the home page points to the local LLM note in every language", () => {
+    const source = read("components", "home", "home-content.tsx");
+    expect(source).toContain('"/notes/local-llm-setup"');
+    expect(source).not.toContain('locale === "ja"');
+    for (const locale of locales) expect(getSiteCopy(locale).home.noteLine.link.length).toBeGreaterThan(0);
+  });
 });
 
 describe("search and sharing", () => {
   test("every indexed page has its own share image on disk, in every language", () => {
     expect(existsSync(join(root, "public", "og", "default.jpg"))).toBe(true);
-    for (const locale of locales) for (const name of ogImageNames) {
-      if (name === "notes-local-llm-setup" && locale !== "ja") continue;
-      expect(existsSync(join(root, "public", "og", locale, `${name}.jpg`))).toBe(true);
-    }
+    for (const locale of locales) for (const name of ogImageNames) expect(existsSync(join(root, "public", "og", locale, `${name}.jpg`))).toBe(true);
     const pages = ["/", "/services", "/datasets", "/work", "/melix", "/products", "/company", "/contact", "/notes", "/earlier-work", "/security", "/privacy", "/terms",
       ...workEntries.map((e) => `/work/${e.slug}`), ...earlierWorkSlugs.map((s) => `/earlier-work/${s}`), "/legal/responsible-use", "/legal/security-review",
-      "/notes/evaluate-local-lora", "/notes/private-deployment-boundaries"];
+      "/notes/evaluate-local-lora", "/notes/private-deployment-boundaries", "/notes/local-llm-setup"];
     for (const path of pages) expect(ogImageFor("ko", path, "x").url).toBe(`/og/ko/${path.replace(/^\//, "").replace(/\//g, "-") || "home"}.jpg`);
-    expect(ogImageFor("ja", "/notes/local-llm-setup", "MacでローカルLLMを構築する").url).toBe("/og/ja/notes-local-llm-setup.jpg");
+    for (const locale of locales) expect(ogImageFor(locale, "/notes/local-llm-setup", "x").url).toBe(`/og/${locale}/notes-local-llm-setup.jpg`);
   });
 
-  test("a Japanese-only note has no alternates pointing at missing translations", () => {
-    const meta = localizedMetadata("ja", "/notes/local-llm-setup", "MacでローカルLLMを構築する", "検証記録", { availableLocales: ["ja"], type: "article" });
+  test("the local LLM note links all four languages and x-default", () => {
+    const available = locales.filter((locale) => Boolean(getContentEntry("notes", locale, "local-llm-setup")));
+    expect(available).toEqual([...locales]);
+    const meta = localizedMetadata("ja", "/notes/local-llm-setup", "MacでローカルLLMを構築する", "検証記録", { availableLocales: available, type: "article" });
     expect(meta.alternates?.canonical).toBe("/ja/notes/local-llm-setup/");
-    expect(meta.alternates?.languages).toEqual({ ja: "/ja/notes/local-llm-setup/" });
+    expect(meta.alternates?.languages).toEqual({
+      en: "/en/notes/local-llm-setup/", zh: "/zh/notes/local-llm-setup/", ja: "/ja/notes/local-llm-setup/", ko: "/ko/notes/local-llm-setup/", "x-default": "/en/notes/local-llm-setup/"
+    });
+    expect((meta.openGraph as { alternateLocale?: string[] }).alternateLocale).toEqual(["en_US", "zh_CN", "ko_KR"]);
+  });
+
+  test("a note missing some translations has no alternates pointing at them", () => {
+    const meta = localizedMetadata("ja", "/notes/example", "Title", "Description", { availableLocales: ["ja"], type: "article" });
+    expect(meta.alternates?.languages).toEqual({ ja: "/ja/notes/example/" });
     expect((meta.openGraph as { alternateLocale?: string[] }).alternateLocale).toEqual([]);
   });
 

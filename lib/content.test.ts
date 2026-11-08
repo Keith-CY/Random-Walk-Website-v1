@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { getContentEntries, getContentEntry, parseFrontmatterMdx } from "./content";
+import { locales } from "./i18n";
 
 describe("content parsing", () => {
   test("parses frontmatter and body from repository MDX", () => {
@@ -26,14 +27,20 @@ Private records cannot leave the boundary.
     expect(parsed.body).toContain("Private records");
   });
 
-  test("discovers the local LLM note only in Japanese", () => {
-    const note = getContentEntry("notes", "ja", "local-llm-setup");
-    expect(note?.frontmatter.tested).toBe("2026-11-06");
-    expect(note?.body).toContain("/ja/notes/evaluate-local-lora/");
-    expect(getContentEntries("notes", "ja").some((entry) => entry.slug === "local-llm-setup")).toBe(true);
-    for (const locale of ["en", "zh", "ko"] as const) {
-      expect(getContentEntry("notes", locale, "local-llm-setup")).toBeNull();
+  test("discovers the local LLM note in every language, linking within its own language", () => {
+    for (const locale of locales) {
+      const note = getContentEntry("notes", locale, "local-llm-setup");
+      expect(note?.frontmatter.tested).toBe("2026-11-06");
+      expect(note?.body).toContain(`/${locale}/notes/evaluate-local-lora/`);
+      expect(getContentEntries("notes", locale).some((entry) => entry.slug === "local-llm-setup")).toBe(true);
     }
+  });
+
+  test("the local LLM note's commands are the ones that were run, in every language", () => {
+    const codeBlocks = (body = "") => body.match(/^```[^\n]*\n[\s\S]*?^```$/gm) ?? [];
+    const source = codeBlocks(getContentEntry("notes", "ja", "local-llm-setup")?.body);
+    expect(source).toHaveLength(5);
+    for (const locale of locales) expect(codeBlocks(getContentEntry("notes", locale, "local-llm-setup")?.body)).toEqual(source);
   });
 
   test("fails closed when required frontmatter fences are missing", () => {

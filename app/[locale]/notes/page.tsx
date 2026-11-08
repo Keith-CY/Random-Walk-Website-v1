@@ -39,7 +39,7 @@ export default async function NotesPage({ params }: { params: Promise<{ locale: 
                   <div className="s-card-art">
                     <Image src={art.src} alt={art.alt} fill sizes="(max-width: 760px) 100vw, 50vw" />
                   </div>
-                  <time className="s-caption s-num" dateTime={date}>{isTestDate ? `検証日 ${date}` : date}</time>
+                  <time className="s-caption s-num" dateTime={date}>{isTestDate ? `${copy.tested} ${date}` : date}</time>
                   <h2 className="s-h3">{getString(entry.frontmatter, "title")}</h2>
                   <p style={{ margin: 0, lineHeight: 1.6 }}>{getString(entry.frontmatter, "summary")}</p>
                 </Link>

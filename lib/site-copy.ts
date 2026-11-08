@@ -106,7 +106,8 @@ const en = {
   home: {
     title: "A model is made in layers",
     description: "Random Walk is an AI lab for growing companies. We choose the right model, build the data, train it when it pays and keep it running in your own cloud, server room or Macs.",
-    lensHint: "Move across the painting to read what each layer is made of."
+    lensHint: "Move across the painting to read what each layer is made of.",
+    noteLine: { before: "Our technical notes include ", link: "a step-by-step record of building a local LLM on a Mac", after: ", from installation to API testing." }
   },
   close: {
     title: "Every commission begins with a conversation.",
@@ -303,6 +304,7 @@ const en = {
     lede: "Short pieces on how we choose, train, test and deploy models for companies, written from the work itself.",
     read: "Read the note",
     date: "Date",
+    tested: "Tested",
     back: "All notes",
     by: "By",
     topics: "Topics"
