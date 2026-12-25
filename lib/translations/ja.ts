@@ -240,7 +240,7 @@ export const ja: Translation = {
       back: "ノート一覧",
       by: "執筆",
       topics: "トピック",
-      research: { label: "実測レポート", lede: "導入を判断するときに出てくる問いをひとつずつ取り上げ、自分たちで測った数字をもとに答える短い文章です。" }
+      research: { label: "研究レポート", lede: "導入を判断するときに出てくる問いをひとつずつ取り上げ、自分たちで測った数字をもとに答える短い文章です。" }
     },
     security: {
       kicker: "セキュリティ",
