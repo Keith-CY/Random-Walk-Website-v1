@@ -47,7 +47,7 @@ Private records cannot leave the boundary.
     const figures = (body = "") => (body.match(/^\|.*\|$/gm) ?? []).slice().join(" ").match(/\d+(?:\.\d+)?/g) ?? [];
     const links = (body = "") => [...body.matchAll(/\]\((https?:[^)]*)\)/g)].map((match) => match[1]);
     const source = getContentEntry("notes", "ja", "mini-pc-128gb-team");
-    expect(figures(source?.body)).toEqual(["1", "47.4", "44.5", "32", "75", "83", "33", "88", "242", "85", "100", "3.1", "3.3"]);
+    expect(figures(source?.body)).toEqual(["1", "44", "1.8", "2", "36", "3.7", "4", "26", "6.6", "8", "11", "6.2", "16", "6", "6.4", "32", "3", "12.7", "33", "35", "88", "242", "85", "100", "3.1", "3.3"]);
     expect(new Set(links(source?.body))).toEqual(new Set(["https://lapla.si/research/rocm-or-vulkan/", "https://lapla.si/research/gpu-and-npu-together/", "https://lapla.si/research/"]));
     for (const locale of locales) {
       const note = getContentEntry("notes", locale, "mini-pc-128gb-team");
