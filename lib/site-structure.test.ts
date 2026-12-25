@@ -160,7 +160,9 @@ describe("search and sharing", () => {
       expect(data["@type"]).toBe("BlogPosting");
       for (const key of ["headline", "description", "datePublished", "dateModified", "inLanguage", "image", "mainEntityOfPage", "author", "publisher", "about", "citation", "isBasedOn"]) expect(data[key], `${locale} ${key}`).toBeTruthy();
       expect(data.headline).toBe(String(note.frontmatter.title));
-      expect(data.datePublished).toBe("2026-12-25");
+      expect(data.datePublished).toBe("2026-12-25T00:00:00+09:00");
+      expect(data.author.url).toBe("https://random-walk.co.jp/");
+      expect(data.publisher.url).toBe("https://random-walk.co.jp/");
       expect(data.inLanguage).toBe(locale);
       expect(data.image).toBe(`https://random-walk.co.jp/og/${locale}/notes-mini-pc-128gb-team.jpg`);
       expect(data.mainEntityOfPage).toBe(`https://random-walk.co.jp/${locale}/notes/mini-pc-128gb-team/`);

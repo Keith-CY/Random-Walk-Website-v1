@@ -4,6 +4,11 @@ import { company, getSiteCopy } from "./site-copy";
 
 const organizationId = `${siteUrl}/#organization`;
 
+/** A note's date as a full time in Tokyo: Google and LinkedIn read a bare date as invalid or as midnight UTC. */
+export function tokyoTime(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+09:00` : date;
+}
+
 // The public site gives the address to the neighbourhood only; the street address lives on the legal pages.
 export function organizationData(locale: Locale) {
   return {
@@ -47,13 +52,13 @@ export function articleData(note: ArticleNote) {
     "@type": "BlogPosting",
     headline: note.title,
     description: note.description,
-    datePublished: note.published,
-    dateModified: note.modified,
+    datePublished: tokyoTime(note.published),
+    dateModified: tokyoTime(note.modified),
     inLanguage: note.locale,
     image: `${siteUrl}${note.image}`,
     mainEntityOfPage: `${siteUrl}${note.url}`,
-    author: { "@id": organizationId, "@type": "Organization", name: "Random Walk" },
-    publisher: { "@id": organizationId, "@type": "Organization", name: "Random Walk", logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png` } },
+    author: { "@id": organizationId, "@type": "Organization", name: "Random Walk", url: `${siteUrl}/` },
+    publisher: { "@id": organizationId, "@type": "Organization", name: "Random Walk", url: `${siteUrl}/`, logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png` } },
     ...(note.about?.length ? { about: note.about.map((name) => ({ "@type": "Thing", name })), keywords: note.about.join(", ") } : {}),
     ...(note.sources?.length ? { isBasedOn: note.sources, citation: note.sources.map((url) => ({ "@type": "CreativeWork", url })) } : {})
   };

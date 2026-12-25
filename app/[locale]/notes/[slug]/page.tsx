@@ -7,7 +7,7 @@ import { PaintingHero } from "@/components/site/painting-hero";
 import { getContentEntries, getContentEntry, getString, getStringArray, isResearchNote } from "@/lib/content";
 import { isLocale, locales, localizePath } from "@/lib/i18n";
 import { localizedMetadata, ogImageFor } from "@/lib/metadata";
-import { articleData, breadcrumbData, externalLinks } from "@/lib/structured-data";
+import { articleData, breadcrumbData, externalLinks, tokyoTime } from "@/lib/structured-data";
 import { getNotePainting, getSiteCopy } from "@/lib/site-copy";
 
 export const dynamic = "force-static";
@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const date = getString(entry.frontmatter, "date");
   const metadata = localizedMetadata(locale, `/notes/${slug}`, seoTitle, getString(entry.frontmatter, "metaDescription", getString(entry.frontmatter, "summary")), {
     type: "article",
-    publishedTime: date || undefined,
-    modifiedTime: getString(entry.frontmatter, "updated", date) || undefined,
+    publishedTime: date ? tokyoTime(date) : undefined,
+    modifiedTime: getString(entry.frontmatter, "updated", date) ? tokyoTime(getString(entry.frontmatter, "updated", date)) : undefined,
     availableLocales: locales.filter((item) => Boolean(getContentEntry("notes", item, slug)))
   });
   return getString(entry.frontmatter, "seoTitle") ? { ...metadata, title: { absolute: seoTitle } } : metadata;
