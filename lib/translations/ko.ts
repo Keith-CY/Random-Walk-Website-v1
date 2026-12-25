@@ -238,7 +238,8 @@ export const ko: Translation = {
       tested: "검증일",
       back: "전체 노트",
       by: "작성",
-      topics: "주제"
+      topics: "주제",
+      research: { label: "실측 리포트", lede: "도입을 판단할 때 나오는 질문을 하나씩 골라, 직접 측정한 수치를 바탕으로 답하는 짧은 글입니다." }
     },
     security: {
       kicker: "보안",

@@ -103,3 +103,8 @@ export function getStringArray(frontmatter: Frontmatter, key: string): string[] 
   const value = frontmatter[key];
   return Array.isArray(value) ? value : [];
 }
+
+/** Notes that interpret our own measurements carry `kind: "research"` in their frontmatter. */
+export function isResearchNote(entry: { frontmatter: Frontmatter }): boolean {
+  return getString(entry.frontmatter, "kind") === "research";
+}

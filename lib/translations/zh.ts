@@ -238,7 +238,8 @@ export const zh: Translation = {
       tested: "实测日期",
       back: "全部笔记",
       by: "作者",
-      topics: "主题"
+      topics: "主题",
+      research: { label: "实测报告", lede: "每篇只回答一个部署前要做的判断，依据是我们自己测出的数字。" }
     },
     security: {
       kicker: "安全",

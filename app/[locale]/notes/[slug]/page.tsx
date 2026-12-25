@@ -4,7 +4,7 @@ import { ContentRenderer } from "@/components/content-renderer";
 import { CloseSection } from "@/components/site/close-section";
 import { JsonLd } from "@/components/site/json-ld";
 import { PaintingHero } from "@/components/site/painting-hero";
-import { getContentEntries, getContentEntry, getString, getStringArray } from "@/lib/content";
+import { getContentEntries, getContentEntry, getString, getStringArray, isResearchNote } from "@/lib/content";
 import { isLocale, locales, localizePath } from "@/lib/i18n";
 import { localizedMetadata, ogImageFor } from "@/lib/metadata";
 import { articleData } from "@/lib/structured-data";
@@ -49,7 +49,7 @@ export default async function NotePage({ params }: { params: Promise<{ locale: s
   return (
     <main>
       {date ? <JsonLd data={articleData({ url: `/${locale}/notes/${slug}/`, title, description: summary, published: date, modified: getString(entry.frontmatter, "updated", date), image: ogImageFor(locale, `/notes/${slug}`, title).url, locale })} /> : null}
-      <PaintingHero painting={getNotePainting(locale, slug)} kicker={copy.kicker} title={getString(entry.frontmatter, "title")} lede={getString(entry.frontmatter, "summary")} titleId="note-title" />
+      <PaintingHero painting={getNotePainting(locale, slug)} kicker={isResearchNote(entry) ? `${copy.kicker} · ${copy.research.label}` : copy.kicker} title={getString(entry.frontmatter, "title")} lede={getString(entry.frontmatter, "summary")} titleId="note-title" />
       <section className="s-section" aria-label={getString(entry.frontmatter, "title")}>
         <div className="s-wrap s-split">
           <aside className="s-note-meta">

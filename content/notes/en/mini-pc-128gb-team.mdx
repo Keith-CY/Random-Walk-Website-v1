@@ -1,0 +1,88 @@
+---
+title: "What one 128 GB mini PC can serve for a team"
+seoTitle: "What a 128 GB Mini PC Can Serve as a Team's Local LLM | random walk"
+summary: "How many people can use it at once, how long a very long document takes, and how much power it draws. We measured one machine ourselves and set out what the numbers mean for a decision."
+metaDescription: "We ran Qwen4-35B-A3B on one mini PC with a Ryzen AI Max 390 and 128 GB of memory and measured speed with many users at once, the wait on a 32k-token input, and power. Here is how to read the numbers, and where they stop."
+locale: "en"
+kind: "research"
+date: "2026-12-25"
+author: "Random Walk"
+tags:
+  - "local LLM"
+  - "measurements"
+  - "hardware"
+---
+
+A firm that wants to keep AI on a machine in its own office, away from outside services, asks three things first. How many people can use it at once? How long does it take with a very long document? How much power does it draw?
+
+We measured all three on one machine. Below, we separate what the numbers tell you from what they leave open.
+
+## The short answer
+
+- Used by one person at a time, it is comfortably fast. Each request slows down as more of them overlap, and with 32 running at once it is too slow for conversation.
+- Given a long document, the GPU starts answering after about 30 seconds. The CPU alone takes about 4 minutes.
+- It draws 85 to 100 W while writing an answer and a little over 3 W while waiting.
+
+## What we measured
+
+- **Machine:** one mini PC with a Ryzen AI Max 390 (its built-in GPU is the Radeon 8050S) and 128 GB of memory
+- **Model:** Qwen4-35B-A3B, in the Q4 version compressed to 4 bits
+- **Dates:** 21 to 24 December 2026
+
+Speed is given in tokens per second. A token is the smallest unit a model reads and writes, so tokens per second is how much it writes each second. Every number links to a research page at Lapla SI, the lab we fund, which holds the data and the method.
+
+## How many people can use it at once
+
+There are two ways for software to run a model on this GPU, Vulkan and ROCm. We measured both, on the same machine with the same model.
+
+| Requests at once | Vulkan | ROCm |
+|---|---:|---:|
+| 1 | 47.4 tokens/s | 44.5 tokens/s |
+| 32 (in total) | 75 tokens/s | 83 tokens/s |
+
+With one person using it, [Vulkan wrote 47.4 tokens per second and ROCm 44.5](https://lapla.si/research/rocm-or-vulkan/). Either way, text flows onto the screen.
+
+With 32 requests at once, [ROCm delivered 83 tokens per second in total and Vulkan 75](https://lapla.si/research/rocm-or-vulkan/). The total goes up, but 32 requests share it, which leaves each one about 3 tokens per second. That is less than a tenth of what a single user gets, and the words arrive a few at a time.
+
+"32 at once" means 32 people waiting for an answer at the same moment. Even in an office of 32, not everyone sends a question at the same moment. A small team, on the other hand, can still pile up requests by submitting slow jobs in a batch. How many requests overlap in your firm is something you only learn by counting real use.
+
+That count also decides between the two. Vulkan was ahead when people mostly take turns, and ROCm when many requests overlap for long stretches. The gap is about 7% with one request and about a tenth with 32, so neither choice changes how the machine feels by much.
+
+## What happens with a very long document
+
+To stand in for handing the model a whole long document, we sent a single input of about 32,000 tokens and timed the wait until the first word of the answer. This chip has three parts that can do the work: the GPU, an NPU built for AI workloads, and the CPU. The wait depends heavily on which one runs the model.
+
+| Where it runs | Wait for the first word |
+|---|---:|
+| GPU | 33 s |
+| NPU | 88 s |
+| CPU | 242 s |
+
+The result was [33 seconds on the GPU, 88 on the NPU and 242 on the CPU](https://lapla.si/research/).
+
+A model reads everything it is given before it answers, and this wait is the reading. At about 30 seconds on the GPU, handing over a document and waiting for a summary works well. Someone expecting the pace of a quick question and answer will find it slow. On the CPU alone the wait is about 4 minutes, which rules it out for long documents in daily use.
+
+These figures are for one request on its own. We did not measure how much longer it takes while other people are using the machine.
+
+## How much power it draws
+
+| State | Power |
+|---|---:|
+| GPU writing an answer | 85 to 100 W |
+| Waiting, model loaded | 3.1 to 3.3 W |
+
+While the GPU wrote 44 to 47 tokens per second it drew [85 to 100 W](https://lapla.si/research/gpu-and-npu-together/), and while waiting [3.1 to 3.3 W](https://lapla.si/research/gpu-and-npu-together/). Keeping the model loaded and ready made no difference compared with running nothing.
+
+So a machine left on all day, ready to answer, uses very little while it waits. Its electricity use comes down almost entirely to the time it spends writing answers.
+
+One caution: this is the power the chip reports for itself, and we did not measure at the wall socket. The whole machine, with its power supply and other parts, draws more.
+
+## What these numbers cannot tell you
+
+- We measured one machine and one model. Another model or another setup will give different values.
+- The measurements were taken from 21 to 24 December 2026. Software updates can change them.
+- Each condition was run only a few times. Read the large differences and ignore the small ones.
+- The inputs were test text. Your documents and questions will give different results.
+- We measured speed and power. The quality of the answers is outside this piece.
+
+When you weigh up a machine, first count two things in your own work: how many requests overlap, and how long the documents are. Then compare them with the tables above. What to settle before choosing hardware is in [Decide where the model will run before you choose it](/en/notes/private-deployment-boundaries/).

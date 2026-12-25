@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getContentEntries, getContentEntry, parseFrontmatterMdx } from "./content";
+import { getContentEntries, getContentEntry, isResearchNote, parseFrontmatterMdx } from "./content";
 import { locales } from "./i18n";
 
 describe("content parsing", () => {
@@ -41,6 +41,28 @@ Private records cannot leave the boundary.
     const source = codeBlocks(getContentEntry("notes", "ja", "local-llm-setup")?.body);
     expect(source).toHaveLength(5);
     for (const locale of locales) expect(codeBlocks(getContentEntry("notes", locale, "local-llm-setup")?.body)).toEqual(source);
+  });
+
+  test("the mini PC research piece exists in every language, marked as research, with the same numbers and lab links", () => {
+    const figures = (body = "") => (body.match(/^\|.*\|$/gm) ?? []).slice().join(" ").match(/\d+(?:\.\d+)?/g) ?? [];
+    const links = (body = "") => [...body.matchAll(/\]\((https?:[^)]*)\)/g)].map((match) => match[1]);
+    const source = getContentEntry("notes", "ja", "mini-pc-128gb-team");
+    expect(figures(source?.body)).toEqual(["1", "47.4", "44.5", "32", "75", "83", "33", "88", "242", "85", "100", "3.1", "3.3"]);
+    expect(new Set(links(source?.body))).toEqual(new Set(["https://lapla.si/research/rocm-or-vulkan/", "https://lapla.si/research/gpu-and-npu-together/", "https://lapla.si/research/"]));
+    for (const locale of locales) {
+      const note = getContentEntry("notes", locale, "mini-pc-128gb-team");
+      expect(note && isResearchNote(note), locale).toBe(true);
+      expect(figures(note?.body), locale).toEqual(figures(source?.body));
+      expect(links(note?.body), locale).toEqual(links(source?.body));
+      expect(note?.body, locale).toContain(`/${locale}/notes/private-deployment-boundaries/`);
+      expect(note?.body, locale).not.toMatch(/luoke|amd-ai-bench|[¥$€₩]|\d\s*(?:万?円|元|원|달러|dollars?|yen)/i);
+    }
+  });
+
+  test("the earlier notes are not research pieces", () => {
+    for (const locale of locales) {
+      expect(getContentEntries("notes", locale).filter(isResearchNote).map((entry) => entry.slug), locale).toEqual(["mini-pc-128gb-team"]);
+    }
   });
 
   test("fails closed when required frontmatter fences are missing", () => {
