@@ -301,6 +301,7 @@ const en = {
   },
   notes: {
     kicker: "Notes",
+    seoTitle: "Notes: testing and running AI models in-house",
     title: "Notes from the workshop.",
     lede: "Short pieces on how we choose, train, test and deploy models for companies, written from the work itself.",
     read: "Read the note",

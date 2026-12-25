@@ -35,7 +35,13 @@ export function organizationData(locale: Locale) {
   };
 }
 
-export function articleData(note: { url: string; title: string; description: string; published: string; modified: string; image: string; locale: string }) {
+type ArticleNote = {
+  url: string; title: string; description: string; published: string; modified: string; image: string; locale: string;
+  /** Research pieces also say what they are about and which published measurements they rest on. */
+  about?: string[]; sources?: string[];
+};
+
+export function articleData(note: ArticleNote) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -47,7 +53,41 @@ export function articleData(note: { url: string; title: string; description: str
     image: `${siteUrl}${note.image}`,
     mainEntityOfPage: `${siteUrl}${note.url}`,
     author: { "@id": organizationId, "@type": "Organization", name: "Random Walk" },
-    publisher: { "@id": organizationId, "@type": "Organization", name: "Random Walk", logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png` } }
+    publisher: { "@id": organizationId, "@type": "Organization", name: "Random Walk", logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png` } },
+    ...(note.about?.length ? { about: note.about.map((name) => ({ "@type": "Thing", name })), keywords: note.about.join(", ") } : {}),
+    ...(note.sources?.length ? { isBasedOn: note.sources, citation: note.sources.map((url) => ({ "@type": "CreativeWork", url })) } : {})
+  };
+}
+
+/** The links a note makes to pages outside the site, each once, in the order they appear. */
+export function externalLinks(body: string): string[] {
+  return [...new Set([...body.matchAll(/\]\((https:\/\/[^\s)"<>]+)\)/g)].map((match) => match[1]))];
+}
+
+/** Where a page sits in the site: each step is a name and a site path such as `/ja/notes/`. */
+export function breadcrumbData(steps: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((step, i) => ({ "@type": "ListItem", position: i + 1, name: step.name, item: `${siteUrl}${step.path}` }))
+  };
+}
+
+/** The notes index: the page itself and the notes it lists, in the order shown. */
+export function notesIndexData(page: { url: string; title: string; description: string; locale: string; notes: { url: string; title: string }[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: page.title,
+    description: page.description,
+    url: `${siteUrl}${page.url}`,
+    inLanguage: page.locale,
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": organizationId },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: page.notes.map((note, i) => ({ "@type": "ListItem", position: i + 1, name: note.title, url: `${siteUrl}${note.url}` }))
+    }
   };
 }
 

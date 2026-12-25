@@ -231,6 +231,7 @@ export const ko: Translation = {
     },
     notes: {
       kicker: "노트",
+      seoTitle: "노트: AI 모델 선정·평가·사내 운영과 실측",
       title: "작업장에서 쓴 노트.",
       lede: "기업을 위해 모델을 고르고, 학습시키고, 테스트하고, 배포하는 방법에 관해 실제 작업에서 쓴 짧은 글입니다.",
       read: "노트 읽기",

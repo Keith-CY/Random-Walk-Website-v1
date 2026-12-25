@@ -6,6 +6,8 @@ import { getContentEntries, getString, isResearchNote } from "@/lib/content";
 import { isLocale, localizePath } from "@/lib/i18n";
 import { localizedMetadata } from "@/lib/metadata";
 import { getNotePainting, getSiteCopy } from "@/lib/site-copy";
+import { breadcrumbData, notesIndexData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/site/json-ld";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-static";
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const copy = getSiteCopy(locale).notes;
-  return localizedMetadata(locale, "/notes", copy.kicker, copy.lede);
+  return localizedMetadata(locale, "/notes", copy.seoTitle, copy.lede);
 }
 
 export default async function NotesPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -45,6 +47,8 @@ export default async function NotesPage({ params }: { params: Promise<{ locale: 
 
   return (
     <main>
+      <JsonLd data={notesIndexData({ url: `/${locale}/notes/`, title: copy.seoTitle, description: copy.lede, locale, notes: [...research, ...others].map((entry) => ({ url: `/${locale}/notes/${entry.slug}/`, title: getString(entry.frontmatter, "title") })) })} />
+      <JsonLd data={breadcrumbData([{ name: "Random Walk", path: `/${locale}/` }, { name: copy.kicker, path: `/${locale}/notes/` }])} />
       <PageIntro kicker={copy.kicker} title={copy.title} lede={copy.lede} titleId="notes-title" />
       {research.length > 0 ? (
         <section className="s-section" aria-labelledby="notes-research">

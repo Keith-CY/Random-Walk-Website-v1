@@ -10,6 +10,7 @@ import { getContentEntry } from "./content";
 import { localizedMetadata, ogImageFor, ogImageNames } from "./metadata";
 import { earlierWork, getEarlierWork, getLegalDetail, legalDetails } from "./detail-copy";
 import { company, getSiteCopy, notePaintings, paintings } from "./site-copy";
+import { articleData, breadcrumbData, externalLinks, notesIndexData } from "./structured-data";
 import { earlierWorkSlugs, getWorkEntries, workEntries } from "./work-entries";
 
 const root = process.cwd();
@@ -113,7 +114,7 @@ describe("search and sharing", () => {
     for (const locale of locales) for (const name of ogImageNames) expect(existsSync(join(root, "public", "og", locale, `${name}.jpg`))).toBe(true);
     const pages = ["/", "/services", "/datasets", "/work", "/melix", "/products", "/company", "/contact", "/notes", "/earlier-work", "/security", "/privacy", "/terms",
       ...workEntries.map((e) => `/work/${e.slug}`), ...earlierWorkSlugs.map((s) => `/earlier-work/${s}`), "/legal/responsible-use", "/legal/security-review",
-      "/notes/evaluate-local-lora", "/notes/private-deployment-boundaries", "/notes/local-llm-setup"];
+      "/notes/evaluate-local-lora", "/notes/private-deployment-boundaries", "/notes/local-llm-setup", "/notes/mini-pc-128gb-team"];
     for (const path of pages) expect(ogImageFor("ko", path, "x").url).toBe(`/og/ko/${path.replace(/^\//, "").replace(/\//g, "-") || "home"}.jpg`);
     for (const locale of locales) expect(ogImageFor(locale, "/notes/local-llm-setup", "x").url).toBe(`/og/${locale}/notes-local-llm-setup.jpg`);
   });
@@ -127,6 +128,65 @@ describe("search and sharing", () => {
       en: "/en/notes/local-llm-setup/", zh: "/zh/notes/local-llm-setup/", ja: "/ja/notes/local-llm-setup/", ko: "/ko/notes/local-llm-setup/", "x-default": "/en/notes/local-llm-setup/"
     });
     expect((meta.openGraph as { alternateLocale?: string[] }).alternateLocale).toEqual(["en_US", "zh_CN", "ko_KR"]);
+  });
+
+  test("the mini PC research piece links all four languages and x-default and shares its own image", () => {
+    for (const locale of locales) {
+      const note = getContentEntry("notes", locale, "mini-pc-128gb-team");
+      const meta = localizedMetadata(locale, "/notes/mini-pc-128gb-team", String(note?.frontmatter.seoTitle), String(note?.frontmatter.metaDescription), { availableLocales: locales, type: "article", publishedTime: "2026-12-25" });
+      expect(meta.alternates?.canonical).toBe(`/${locale}/notes/mini-pc-128gb-team/`);
+      expect(meta.alternates?.languages).toEqual({
+        en: "/en/notes/mini-pc-128gb-team/", zh: "/zh/notes/mini-pc-128gb-team/", ja: "/ja/notes/mini-pc-128gb-team/", ko: "/ko/notes/mini-pc-128gb-team/", "x-default": "/en/notes/mini-pc-128gb-team/"
+      });
+      const og = meta.openGraph as { type?: string; images?: { url: string }[] };
+      expect(og.type).toBe("article");
+      expect(og.images?.[0].url).toBe(`/og/${locale}/notes-mini-pc-128gb-team.jpg`);
+      expect((meta.twitter as { card?: string; images?: string[] }).card).toBe("summary_large_image");
+      expect((meta.twitter as { images?: string[] }).images).toEqual([`/og/${locale}/notes-mini-pc-128gb-team.jpg`]);
+    }
+  });
+
+  test("the mini PC research piece's structured data names its subject and the lab pages it rests on", () => {
+    const sources = ["https://lapla.si/research/rocm-or-vulkan/", "https://lapla.si/research/", "https://lapla.si/research/gpu-and-npu-together/"];
+    for (const locale of locales) {
+      const note = getContentEntry("notes", locale, "mini-pc-128gb-team")!;
+      const tags = note.frontmatter.tags as string[];
+      expect(externalLinks(note.body), locale).toEqual(sources);
+      const data = JSON.parse(JSON.stringify(articleData({
+        url: `/${locale}/notes/mini-pc-128gb-team/`, title: String(note.frontmatter.title), description: String(note.frontmatter.summary), published: String(note.frontmatter.date),
+        modified: String(note.frontmatter.date), image: ogImageFor(locale, "/notes/mini-pc-128gb-team", "x").url, locale, about: tags, sources: externalLinks(note.body)
+      })));
+      expect(data["@context"]).toBe("https://schema.org");
+      expect(data["@type"]).toBe("BlogPosting");
+      for (const key of ["headline", "description", "datePublished", "dateModified", "inLanguage", "image", "mainEntityOfPage", "author", "publisher", "about", "citation", "isBasedOn"]) expect(data[key], `${locale} ${key}`).toBeTruthy();
+      expect(data.headline).toBe(String(note.frontmatter.title));
+      expect(data.datePublished).toBe("2026-12-25");
+      expect(data.inLanguage).toBe(locale);
+      expect(data.image).toBe(`https://random-walk.co.jp/og/${locale}/notes-mini-pc-128gb-team.jpg`);
+      expect(data.mainEntityOfPage).toBe(`https://random-walk.co.jp/${locale}/notes/mini-pc-128gb-team/`);
+      expect(data.author["@type"]).toBe("Organization");
+      expect(data.publisher["@type"]).toBe("Organization");
+      expect(data.about.map((thing: { name: string }) => thing.name)).toEqual(tags);
+      expect(data.isBasedOn).toEqual(sources);
+      expect(data.citation.map((work: { url: string }) => work.url)).toEqual(sources);
+    }
+  });
+
+  test("a note that is not a research piece keeps the structured data it had", () => {
+    const data = articleData({ url: "/ja/notes/x/", title: "T", description: "D", published: "2026-05-16", modified: "2026-09-28", image: "/og/ja/home.jpg", locale: "ja" });
+    expect(Object.keys(data)).toEqual(["@context", "@type", "headline", "description", "datePublished", "dateModified", "inLanguage", "image", "mainEntityOfPage", "author", "publisher"]);
+  });
+
+  test("breadcrumbs and the notes index list absolute URLs in order", () => {
+    const crumbs = JSON.parse(JSON.stringify(breadcrumbData([{ name: "Random Walk", path: "/ja/" }, { name: "ノート", path: "/ja/notes/" }, { name: "T", path: "/ja/notes/mini-pc-128gb-team/" }])));
+    expect(crumbs["@type"]).toBe("BreadcrumbList");
+    expect(crumbs.itemListElement.map((step: { position: number; item: string }) => [step.position, step.item])).toEqual([
+      [1, "https://random-walk.co.jp/ja/"], [2, "https://random-walk.co.jp/ja/notes/"], [3, "https://random-walk.co.jp/ja/notes/mini-pc-128gb-team/"]
+    ]);
+    const index = JSON.parse(JSON.stringify(notesIndexData({ url: "/ja/notes/", title: "T", description: "D", locale: "ja", notes: [{ url: "/ja/notes/a/", title: "A" }, { url: "/ja/notes/b/", title: "B" }] })));
+    expect(index["@type"]).toBe("CollectionPage");
+    expect(index.mainEntity.itemListElement.map((item: { url: string }) => item.url)).toEqual(["https://random-walk.co.jp/ja/notes/a/", "https://random-walk.co.jp/ja/notes/b/"]);
+    for (const locale of locales) expect(getSiteCopy(locale).notes.seoTitle.length, locale).toBeGreaterThan(10);
   });
 
   test("a note missing some translations has no alternates pointing at them", () => {

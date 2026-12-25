@@ -231,6 +231,7 @@ export const zh: Translation = {
     },
     notes: {
       kicker: "笔记",
+      seoTitle: "笔记：企业 AI 模型的选型、评估、本地部署与实测",
       title: "工坊笔记。",
       lede: "关于我们如何为企业选择、训练、测试和部署模型的短文，都写自实际工作。",
       read: "阅读笔记",

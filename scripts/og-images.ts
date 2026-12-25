@@ -22,7 +22,7 @@ const root = process.cwd();
 const publicDir = join(root, "public");
 const file = (path: string) => pathToFileURL(join(publicDir, path)).href;
 
-type Painted = { kind: "painted"; painting: string; position: string; kicker: string; title: string };
+type Painted = { kind: "painted"; painting: string; position: string; kicker: string; title: string; line?: string };
 type Product = { kind: "product"; cover: string; kicker: string; title: string; line: string };
 type Card = Painted | Product;
 
@@ -44,6 +44,7 @@ const art: Record<string, [string, string]> = {
   "notes-evaluate-local-lora": ["note-assay", "50% 55%"],
   "notes-private-deployment-boundaries": ["note-alcove", "50% 50%"],
   "notes-local-llm-setup": ["note-alcove", "50% 50%"],
+  "notes-mini-pc-128gb-team": ["note-assay", "50% 55%"],
   "earlier-work": ["not-found", "50% 50%"],
   security: ["home-xray", "50% 55%"],
   privacy: ["home-xray", "50% 55%"],
@@ -92,6 +93,14 @@ const localLlmCard: Record<Locale, { kicker: string; title: string }> = {
   ko: { kicker: "mlx-serve · 설치와 API 검증", title: "Mac에서 로컬 LLM 구축하기" }
 };
 
+// The mini PC research piece's card carries its answer under the title: the opening of the piece's own summary.
+const miniPcLine: Record<Locale, string> = {
+  en: "As a tool for conversation, it carries four people at once.",
+  zh: "当对话工具用，同时 4 个人是上限。",
+  ja: "対話の道具として使えるのは、同時に4人まで。",
+  ko: "대화용 도구로는 동시에 4명까지입니다."
+};
+
 function cardsFor(locale: Locale): Record<string, Card> {
   const site = getSiteCopy(locale);
   const painted = (name: string, kicker: string, title: string): Painted => ({ kind: "painted", painting: art[name][0], position: art[name][1], kicker, title });
@@ -121,6 +130,10 @@ function cardsFor(locale: Locale): Record<string, Card> {
   }
   if (!getContentEntry("notes", locale, "local-llm-setup")) throw new Error(`Missing note ${locale}/local-llm-setup`);
   cards["notes-local-llm-setup"] = painted("notes-local-llm-setup", localLlmCard[locale].kicker, localLlmCard[locale].title);
+  const miniPc = getContentEntry("notes", locale, "mini-pc-128gb-team");
+  if (!miniPc) throw new Error(`Missing note ${locale}/mini-pc-128gb-team`);
+  if (!getString(miniPc.frontmatter, "summary").startsWith(miniPcLine[locale].replace(/[。.]$/, ""))) throw new Error(`The mini PC card's line is no longer the opening of the ${locale} summary`);
+  cards["notes-mini-pc-128gb-team"] = { ...painted("notes-mini-pc-128gb-team", `${site.notes.kicker} · ${site.notes.research.label}`, getString(miniPc.frontmatter, "title")), line: miniPcLine[locale] };
   for (const slug of ["responsible-use", "security-review"]) {
     const page = getLegalDetail(locale, slug);
     if (!page) throw new Error(`Missing legal page ${locale}/${slug}`);
@@ -167,9 +180,11 @@ body{background:#0e0c0a;color:#f4f1ea;position:relative}
 .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,4,.86) 0%,rgba(8,6,4,.6) 38%,rgba(8,6,4,.05) 72%),linear-gradient(0deg,rgba(8,6,4,.55),rgba(8,6,4,0) 45%)}
 .logo{position:absolute;left:64px;top:52px;height:36px;filter:invert(1)}
 .copy{position:absolute;left:64px;bottom:58px;width:660px}
-.k{color:#d9d3c7}.u{color:#b9b4aa;margin-top:26px}
+.k{color:#d9d3c7}.u{color:#b9b4aa;margin-top:26px}${card.line ? `
+.copy{width:700px}.t{font-size:52px}html:not([lang=en]) .t{font-size:44px}
+.d{font:500 25px/1.45 ${text};color:#f4f1ea;margin:20px 0 0}` : ""}
 </style></head><body><img class="art" src="${file(`paintings/${card.painting}.jpg`)}"><div class="veil"></div>
-${logo}<div class="copy"><div class="bar"></div><p class="k">${escape(card.kicker)}</p><h1 class="t">${phrased(card.title)}</h1><div class="u">random-walk.co.jp</div></div></body></html>`;
+${logo}<div class="copy"><div class="bar"></div><p class="k">${escape(card.kicker)}</p><h1 class="t">${phrased(card.title)}</h1>${card.line ? `<p class="d">${escape(card.line)}</p>` : ""}<div class="u">random-walk.co.jp</div></div></body></html>`;
   }
   return `${head}
 body{background:#fbfaf7;color:#1b1712;display:grid;grid-template-columns:430px 1fr;gap:40px;padding:56px 56px 56px 64px}

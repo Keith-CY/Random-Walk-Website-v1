@@ -7,7 +7,7 @@ import { PaintingHero } from "@/components/site/painting-hero";
 import { getContentEntries, getContentEntry, getString, getStringArray, isResearchNote } from "@/lib/content";
 import { isLocale, locales, localizePath } from "@/lib/i18n";
 import { localizedMetadata, ogImageFor } from "@/lib/metadata";
-import { articleData } from "@/lib/structured-data";
+import { articleData, breadcrumbData, externalLinks } from "@/lib/structured-data";
 import { getNotePainting, getSiteCopy } from "@/lib/site-copy";
 
 export const dynamic = "force-static";
@@ -45,11 +45,18 @@ export default async function NotePage({ params }: { params: Promise<{ locale: s
 
   const title = getString(entry.frontmatter, "title");
   const summary = getString(entry.frontmatter, "summary");
+  const research = isResearchNote(entry);
+  const url = `/${locale}/notes/${slug}/`;
+  const note = { url, title, description: summary, published: date, modified: getString(entry.frontmatter, "updated", date), image: ogImageFor(locale, `/notes/${slug}`, title).url, locale };
+  const article = articleData(note);
 
   return (
     <main>
-      {date ? <JsonLd data={articleData({ url: `/${locale}/notes/${slug}/`, title, description: summary, published: date, modified: getString(entry.frontmatter, "updated", date), image: ogImageFor(locale, `/notes/${slug}`, title).url, locale })} /> : null}
-      <PaintingHero painting={getNotePainting(locale, slug)} kicker={isResearchNote(entry) ? `${copy.kicker} · ${copy.research.label}` : copy.kicker} title={getString(entry.frontmatter, "title")} lede={getString(entry.frontmatter, "summary")} titleId="note-title" />
+      {date ? (research
+        // A research piece adds what it is about, the lab pages it rests on, and where it sits in the site.
+        ? <><JsonLd data={articleData({ ...note, about: getStringArray(entry.frontmatter, "tags"), sources: externalLinks(entry.body) })} /><JsonLd data={breadcrumbData([{ name: "Random Walk", path: `/${locale}/` }, { name: copy.kicker, path: `/${locale}/notes/` }, { name: title, path: url }])} /></>
+        : <JsonLd data={article} />) : null}
+      <PaintingHero painting={getNotePainting(locale, slug)} kicker={research ? `${copy.kicker} · ${copy.research.label}` : copy.kicker} title={getString(entry.frontmatter, "title")} lede={getString(entry.frontmatter, "summary")} titleId="note-title" />
       <section className="s-section" aria-label={getString(entry.frontmatter, "title")}>
         <div className="s-wrap s-split">
           <aside className="s-note-meta">
