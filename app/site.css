@@ -233,6 +233,8 @@ body {
 .s-doc .s-table-wrap { margin: 24px 0; }
 .s-doc .s-table .s-r { white-space: nowrap; }
 .s-doc .s-table th:last-child, .s-doc .s-table td:last-child { padding-right: 0; }
+/* On a phone the column headings wrap, so every column of a three-column table stays on screen. */
+@media (max-width: 760px) { .s-doc .s-table th.s-r { white-space: normal; text-wrap: balance; word-break: auto-phrase; vertical-align: bottom; } .s-doc .s-table th, .s-doc .s-table td { padding-right: 12px; } .s-doc .s-table th:last-child, .s-doc .s-table td:last-child { padding-right: 0; } }
 .s-doc .s-code code { display: block; width: max-content; min-width: 100%; padding: 20px 24px; border-radius: 16px; background: var(--s-night); color: var(--s-on-night); font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: pre; user-select: text; }
 @media (max-width: 760px) { .s-doc .s-code code { padding: 16px; } }
 .s-doc-rows { display: grid; }
