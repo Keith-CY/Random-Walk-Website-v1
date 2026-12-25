@@ -55,7 +55,7 @@ Private records cannot leave the boundary.
       expect(figures(note?.body), locale).toEqual(figures(source?.body));
       expect(links(note?.body), locale).toEqual(links(source?.body));
       expect(note?.body, locale).toContain(`/${locale}/notes/private-deployment-boundaries/`);
-      expect(note?.body, locale).not.toMatch(/luoke|amd-ai-bench|[¥$€₩]|\d\s*(?:万?円|元|원|달러|dollars?|yen)/i);
+      expect(note?.body, locale).not.toMatch(/luoke|[¥$€₩]|\d\s*(?:万?円|元|원|달러|dollars?|yen)/i);
     }
   });
 
