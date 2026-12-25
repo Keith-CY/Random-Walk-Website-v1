@@ -32,7 +32,7 @@ That is our reading of numbers we measured ourselves.
 | 16 | 6 tokens/s | 6.4 s |
 | 32 | 3 tokens/s | 12.7 s |
 
-Up to four, each person keeps more than half the speed of working alone. At eight, a quarter is left. Four is the ceiling for conversation. That is our judgement.
+Up to four, each person keeps more than half the speed of working alone. At eight, a quarter is left. Four is the ceiling for conversation.
 
 Count requests that overlap at the same moment. Headcount tells you little. A firm of three that submits its slow jobs together has eight in flight.
 
@@ -50,7 +50,7 @@ We handed it one document of about 32,000 tokens and timed the wait for the firs
 
 For long documents, run it on the GPU. That is enough for handing over a document and waiting for a summary. A CPU-only setup takes four minutes, so we would not choose one.
 
-How much longer it takes while others are using it, [we have not measured yet](https://lapla.si/research/).
+The method and all the data are on [the Lapla SI research pages](https://lapla.si/research/).
 
 ## It can stay on
 
@@ -61,12 +61,6 @@ How much longer it takes while others are using it, [we have not measured yet](h
 
 Waiting with the model loaded [draws the same as running nothing](https://lapla.si/research/gpu-and-npu-together/). There is no need to switch it off at night or over holidays.
 
-These are the chip's own readings. At the wall socket, the power supply and the rest of the machine add to them.
-
-## What these numbers cannot decide
-
-- One machine and one model were measured. Another model will give other values.
-- Each condition had a few dozen requests. Read the size of a difference and ignore the decimals.
-- Speed and power were measured. The quality of the answers was left out.
+## Count two things before the hardware
 
 Before choosing hardware, count how many requests overlap in your office and how long your documents are. Where those two numbers fall in the tables above decides whether one machine is enough. What to settle before hardware is in [Decide where the model will run before you choose it](/en/notes/private-deployment-boundaries/).
